@@ -162,7 +162,12 @@
       "rm -rf*": "deny",
       "rm -fr*": "deny",
       "git branch -D*": "deny",
-      "git worktree remove*": "deny"
+      "git worktree remove*": "deny",
+      ". *.env*": "deny",
+      "source *.env*": "deny",
+      ". *infrastructure/.env*": "deny",
+      "source *infrastructure/.env*": "deny",
+      "env": "ask"
     }
   },
   "provider": {
