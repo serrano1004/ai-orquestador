@@ -39,9 +39,9 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       # Resumen de traspaso entre modelos (litellm/handoff_hook.py)
       HANDOFF_ENABLED: ${HANDOFF_ENABLED:-true}
-      HANDOFF_PRIMARY_MODELS: github_copilot/claude-sonnet-5.5
+      HANDOFF_PRIMARY_MODELS: github_copilot/claude-sonnet-5.5,nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
       HANDOFF_SUMMARY_MODEL: nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b
-      HANDOFF_THRESHOLD_CHARS: ${HANDOFF_THRESHOLD_CHARS:-200000}
+      HANDOFF_THRESHOLD_CHARS: ${HANDOFF_THRESHOLD_CHARS:-2000000}
       HANDOFF_KEEP_LAST: ${HANDOFF_KEEP_LAST:-6}
       CLOUDFLARE_API_KEY: ${CLOUDFLARE_API_KEY:-}
       CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
