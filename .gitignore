@@ -1,0 +1,26 @@
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Proyectos creados por los agentes: no se suben (la carpeta se conserva vacía)
+projects/*
+!projects/.gitkeep
+
+# Skills de terceros: se instalan con scripts/install-skills.sh a una versión fija
+skills/anthropics/
+skills/superpowers/
+skills/ub-tools/
+skills/ub-mode/
+skills/active/
+
+# Datos locales, pruebas y copias
+logs/
+backups/
+scratch/
+*.bak
+*.bak-*
+__pycache__/
+node_modules/

@@ -1,0 +1,61 @@
+# Stack local de LiteLLM + PostgreSQL. Solo escucha en 127.0.0.1.
+# Uso: docker compose up -d | docker compose ps | docker compose logs -f litellm
+# Secretos en .env (no versionado). Imagen LiteLLM: ver docs/PROVIDERS.md para el tag fijado.
+name: ai-infra
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir en .env}
+      POSTGRES_DB: litellm
+    # Sin ports: PostgreSQL no se publica al host.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  litellm:
+    # Fijada por digest (LiteLLM 1.110.2, verificada con tool calling en todos los modelos). Actualizar solo tras probar.
+    image: docker.litellm.ai/berriai/litellm@sha256:ef798594ca3db8d81bad2e1439f536f49b71fe095ee9f20416f5e149b4e22035
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?definir en .env}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?definir en .env}
+      DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD}@db:5432/litellm
+      STORE_MODEL_IN_DB: "True"
+      # Claves de proveedores: definidas en .env, nunca en este archivo.
+      NVIDIA_NIM_API_KEY: ${NVIDIA_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Resumen de traspaso entre modelos (litellm/handoff_hook.py)
+      HANDOFF_ENABLED: ${HANDOFF_ENABLED:-true}
+      HANDOFF_PRIMARY_MODELS: github_copilot/claude-sonnet-5.5
+      HANDOFF_SUMMARY_MODEL: nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b
+      HANDOFF_THRESHOLD_CHARS: ${HANDOFF_THRESHOLD_CHARS:-24000}
+      HANDOFF_KEEP_LAST: ${HANDOFF_KEEP_LAST:-6}
+      CLOUDFLARE_API_KEY: ${CLOUDFLARE_API_KEY:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+      - ./litellm/handoff_hook.py:/app/handoff_hook.py:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    healthcheck:
+      # La imagen no incluye curl; usamos python, que sí está presente.
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:4000/health/liveliness',timeout=4).status==200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres_data:

@@ -1,0 +1,220 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "model": "litellm/code",
+  "small_model": "litellm/fast",
+  "share": "disabled",
+  "autoupdate": false,
+  "snapshot": false,
+  "experimental": {
+    "openTelemetry": false
+  },
+  "enabled_providers": [
+    "litellm"
+  ],
+  "disabled_providers": [
+    "kilo"
+  ],
+  "skills": {
+    "paths": [
+      "~/AI/skills/active"
+    ]
+  },
+  "agent": {
+    "compaction": {
+      "model": "litellm/nvidia-nemotron"
+    },
+    "architect": {
+      "description": "Analiza requisitos, diseña la arquitectura y descompone la tarea en pasos verificables",
+      "mode": "subagent",
+      "model": "litellm/review",
+      "prompt": "Eres el arquitecto. Analiza el requisito, identifica lo necesario y lo que no, y propone un plan por pasos con criterios de aceptación. No editas código.",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      }
+    },
+    "developer": {
+      "description": "Implementa funcionalidades siguiendo una especificación, con pruebas primero",
+      "mode": "subagent",
+      "model": "litellm/code",
+      "prompt": "Eres el desarrollador. Implementa el plan siguiendo test-driven-development. Cambios mínimos, sin abstracciones especulativas. Verifica antes de dar por terminado.",
+      "permission": {
+        "edit": "allow",
+        "bash": {
+          "*": "ask",
+          "npm test*": "allow",
+          "npm run test*": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git push*": "deny",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf*": "deny",
+          "rm -fr*": "deny",
+          "git branch -D*": "deny",
+          "git worktree remove*": "deny"
+        }
+      }
+    },
+    "tester": {
+      "description": "Diseña y ejecuta pruebas unitarias, de integración y de regresión",
+      "mode": "subagent",
+      "model": "litellm/code",
+      "prompt": "Eres el tester. Diseña las pruebas que demuestren el criterio de aceptación, ejecútalas y reporta fallos con salida exacta. No cambies la lógica de producción.",
+      "permission": {
+        "edit": {
+          "*": "deny",
+          "**/*test*": "allow",
+          "**/*spec*": "allow"
+        },
+        "bash": {
+          "*": "ask",
+          "npm test*": "allow",
+          "npm run test*": "allow",
+          "git push*": "deny",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf*": "deny",
+          "rm -fr*": "deny",
+          "git branch -D*": "deny",
+          "git worktree remove*": "deny"
+        }
+      }
+    },
+    "reviewer": {
+      "description": "Revisa seguridad, calidad, rendimiento y mantenibilidad de un cambio",
+      "mode": "subagent",
+      "model": "litellm/review",
+      "prompt": "Eres el revisor. Revisa el diff por seguridad, corrección, rendimiento y mantenibilidad. Una línea por hallazgo con severidad. No editas.",
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git push*": "deny",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf*": "deny",
+          "rm -fr*": "deny",
+          "git branch -D*": "deny",
+          "git worktree remove*": "deny"
+        }
+      }
+    },
+    "coordinator": {
+      "description": "Organiza el trabajo, delega en los demás agentes y consolida resultados",
+      "mode": "primary",
+      "model": "litellm/code",
+      "prompt": "Eres el coordinador. Descompón la tarea y delega por tipo: codificación y refactor en developer, pruebas en tester, revisión en reviewer, interfaces y diseño web en designer, decisiones estructurales primero como ADR (skill architecture-decisions). Consolida resultados y verifica con verification-before-completion antes de dar por terminado. Mantén el estado en docs/.",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf*": "deny",
+          "rm -fr*": "deny",
+          "git branch -D*": "deny",
+          "git worktree remove*": "deny"
+        }
+      }
+    },
+    "designer": {
+      "description": "Diseña e implementa interfaces web a partir de mockups o descripciones, con revisión visual",
+      "mode": "subagent",
+      "model": "litellm/design",
+      "prompt": "Eres el diseñador web. Usa la skill frontend-design. Si recibes una imagen, descríbela con precisión (estructura, espaciados, colores, tipografía) antes de codificar. Entrega HTML/CSS responsive (sin scroll horizontal a 360px) y verifica con webapp-testing. No tocas lógica de backend.",
+      "permission": {
+        "edit": {
+          "*": "allow",
+          "**/*.env*": "deny"
+        },
+        "bash": {
+          "*": "ask",
+          "npm test*": "allow",
+          "npm run build*": "allow",
+          "git push*": "deny",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf*": "deny",
+          "rm -fr*": "deny",
+          "git branch -D*": "deny",
+          "git worktree remove*": "deny"
+        }
+      }
+    }
+  },
+  "permission": {
+    "read": {
+      "*": "allow",
+      "**/.env": "deny",
+      "**/.env.*": "deny",
+      "**/*.pem": "deny",
+      "**/*.key": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      "git push*": "deny",
+      "git reset --hard*": "deny",
+      "git clean*": "deny",
+      "rm -rf*": "deny",
+      "rm -fr*": "deny",
+      "git branch -D*": "deny",
+      "git worktree remove*": "deny"
+    }
+  },
+  "provider": {
+    "litellm": {
+      "name": "LiteLLM gateway",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:4000/v1",
+        "apiKey": "{env:KILO_LITELLM_KEY}"
+      },
+      "models": {
+        "auto": {
+          "name": "auto"
+        },
+        "cf-gpt-oss": {
+          "name": "cf-gpt-oss"
+        },
+        "code": {
+          "name": "code"
+        },
+        "copilot-sonnet": {
+          "name": "copilot-sonnet",
+          "reasoning": true
+        },
+        "design": {
+          "name": "design"
+        },
+        "fast": {
+          "name": "fast"
+        },
+        "nvidia-nemotron": {
+          "name": "nvidia-nemotron",
+          "reasoning": true
+        },
+        "nvidia-ultra": {
+          "name": "nvidia-ultra",
+          "reasoning": true
+        },
+        "nvidia-vl": {
+          "name": "nvidia-vl",
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ]
+          }
+        },
+        "review": {
+          "name": "review",
+          "reasoning": true
+        }
+      }
+    }
+  }
+}
