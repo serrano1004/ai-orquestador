@@ -216,5 +216,8 @@
         }
       }
     }
-  }
+  },
+  "instructions": [
+    "~/AI/config/instrucciones-brevedad.md"
+  ]
 }
