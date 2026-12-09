@@ -8,3 +8,9 @@
 - Código mínimo que funcione. Sin abstracciones ni configuración especulativa.
 - Razonamiento detallado solo cuando se pida explícitamente (plan, revisión, diseño).
 - Usa solo las herramientas que el entorno te entrega. No inventes nombres de herramientas; si necesitas preguntar, pregunta en texto.
+
+## Secretos
+
+- No leas, abras ni cargues archivos `.env` ni `.env.*` (ni con herramientas de lectura, `cat`, `grep`, `source` o `.`).
+- Si falta una variable de entorno, no la busques en ficheros. Dilo y pide al usuario que la exporte en su sesión.
+- No copies claves a otros archivos ni las escribas en respuestas o comandos.
