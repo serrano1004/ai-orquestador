@@ -34,29 +34,34 @@ model_list:
     litellm_params:
       model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b
       api_key: os.environ/NVIDIA_NIM_API_KEY
+      allowed_openai_params: ["reasoning_effort"]
 
   # NVIDIA Nemotron 3.5 Super VL 120B (multimodal). Probado: chat 0.7 s, tool calling OK.
   - model_name: nvidia-vl
     litellm_params:
       model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
       api_key: os.environ/NVIDIA_NIM_API_KEY
+      # NIM rechaza reasoning_effort en este modelo (400): se descarta sin fallar.
+      additional_drop_params: ["reasoning_effort"]
 
   # ---- Grupos por tipo de tarea ----
-  # code: codificación, depuración, refactor. Primario NVIDIA Ultra (por defecto en Kilo); respaldo Copilot.
+  # code: codificación, depuración, refactor. Primario NVIDIA VL (rápido, ~100 tok/s); respaldo Nemotron (gratuito). Sin Copilot.
   - model_name: code
     litellm_params:
-      model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b
+      model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
       api_key: os.environ/NVIDIA_NIM_API_KEY
+      additional_drop_params: ["reasoning_effort"]
   # design: diseño de UI y documentación. Primario NVIDIA VL (multimodal), respaldo Copilot. Imágenes sin probar.
   - model_name: design
     litellm_params:
       model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
       api_key: os.environ/NVIDIA_NIM_API_KEY
-  # review: arquitecto y revisor. Pocas llamadas, mucho razonamiento. Sonnet primero, Ultra de respaldo.
+  # review: plan y razonamiento profundo (arquitecto, revisor). Nemotron 3 Ultra (lento, razona); respaldo VL.
   - model_name: review
     litellm_params:
-      model: github_copilot/claude-sonnet-5.5
-      litellm_credential_name: github-copilot
+      model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b
+      api_key: os.environ/NVIDIA_NIM_API_KEY
+      allowed_openai_params: ["reasoning_effort"]
   # fast: tareas cortas o de bajo tamaño. Groq primero por latencia.
   # AVISO: Groq (plan gratis) limita a 8000 TPM; Kilo envía ~17k tokens de base, por eso Kilo no usa fast.
   - model_name: fast
@@ -80,9 +85,9 @@ router_settings:
   fallbacks:
     # auto: orden aprobado sin Groq (Groq queda en el grupo fast).
     - auto: [nvidia-ultra, nvidia-nemotron, cf-gpt-oss]
-    - code: [copilot-sonnet]
+    - code: [nvidia-nemotron]
     - design: [copilot-sonnet]
-    - review: [nvidia-ultra]
+    - review: [nvidia-vl]
     - fast: [cf-gpt-oss, nvidia-nemotron]
 
 litellm_settings:
