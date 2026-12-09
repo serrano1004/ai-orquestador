@@ -4,6 +4,12 @@
 !.env.example
 *.pem
 *.key
+# Credenciales de Google (conector de correo): viven fuera del repo, esto es una red de seguridad
+client_secret*.json
+credentials.json
+token.json
+.credentials/
+.google_workspace_mcp/
 
 # Proyectos creados por los agentes: no se suben (la carpeta se conserva vacía)
 projects/*
