@@ -3,21 +3,33 @@
 ## Proyecto
 - Nombre: gmail-mcp-server
 - Tipo: Servidor MCP (Model Context Protocol) sobre stdio para Gmail API
+- Código: `projects/gmail-mcp-server/` (fuera del repo: `projects/*` está en `.gitignore`)
 - Base: ADR 0001 (español e inglés) en docs/es/adr/ y docs/en/adr/
 - Plan: docs/superpowers/plans/2026-12-09-gmail-mcp-server.md (aprobado)
 
 ## Estado general
-En marcha — código presente en `projects/gmail-mcp-server/` (src, tests, README). Estado verificado el 2026-12-09: `tsc --noEmit` OK; `vitest run` 14 de 33 pasan (gmail 14/14, oauth 1/7, mcp 0/12 por `createServer is not a function`).
+Implementación funcional del núcleo. Verificado el 2026-12-09:
+- `npx tsc --noEmit`: OK.
+- `npx vitest run`: 37 de 37 pasan (gmail.test 13, gmail-api.test 4, mcp.test 13, oauth.test 7).
+- Smoke test por stdio (initialize, tools/call, error -32602, -32601): OK, sin red.
 
-## Tareas (descomposición por tipo)
+Pendiente de producto: OAuth inicial (no hay servidor de callback) y smoke test contra Gmail real.
 
-| ID | Tarea | Tipo | Owner | Depende de | Estado | Notas |
-|----|-------|------|-------|------------|--------|-------|
-| T1 | Scaffold project skeleton | developer | developer | — | hecho (parcial) | package.json, tsconfig, src/, tests/ existen. Falta `.mcp.json`. `version` es 0.1.0 (plan: 1.0.0); `typescript`, `tsx`, `zod` en `dependencies` |
-| T2 | OAuth manager | developer+tester | developer (impl), tester (tests) | T1 | en curso (fallos) | src/oauth.ts existe. oauth.test.ts: 6 de 7 fallan (refresh devuelve 401 `invalid_client`, URL de autorización, tokens nulos) |
-| T3 | Gmail API wrapper | developer+tester | developer (impl), tester (tests) | T2 | hecho (tests pasan) | src/gmail.ts; gmail.test.ts 14 de 14 pasan. Revisar cobertura de threads |
-| T4 | MCP server wiring | developer+tester | developer (impl), tester (tests) | T2, T3 | en curso (fallos) | src/mcp/index.ts con tools gmail_search/gmail_get/gmail_send, resources y prompts. tests/mcp.test.ts espera `createServer` (no exportado) y nombres distintos (search_emails, send_email, get_email, list_labels, modify_labels, auth_status). Decidir cuál es el contrato |
-| T5 | Smoke test y documentación | tester+developer | tester | T4 | parcial | README.md existe. Pendiente: smoke test y `.mcp.json` de ejemplo |
+## Tareas
+
+| ID | Tarea | Owner | Depende de | Estado | Notas |
+|----|-------|-------|------------|--------|-------|
+| T1 | Scaffold project skeleton | developer | — | hecho | `.mcp.json` no existe. `version` 0.1.0 (plan: 1.0.0). `typescript`, `tsx`, `zod`, `dotenv` en `dependencies`. `@modelcontextprotocol/sdk` ya no se usa en código |
+| T2 | OAuth manager | developer+tester | T1 | parcial | `src/oauth.ts`: tokens, `hasValidTokens`, `getAuthUrl` con scopes readonly/send/modify, refresh. Falta: callback OAuth (no hay servidor local) y parámetro `state` (CSRF). Tokens en `~/.config/workspace-mcp/tokens` (plan: `tokens/` del proyecto); se mantiene para no romper auth existente |
+| T3 | Gmail API wrapper | developer+tester | T2 | hecho | `src/gmail.ts`: search, getMessage, listLabels, modifyLabels, sendMessage. ids codificados, cabeceras sin CRLF, asunto RFC 2047. Pruebas reales en `tests/gmail-api.test.ts`. `gmail.test.ts` sigue siendo placeholder sin aserciones |
+| T4 | MCP server wiring | developer+tester | T2, T3 | hecho (contrato distinto del plan) | `src/mcp/index.ts`: `createServer()` (JSON-RPC sin stdio) y `main()` (stdio por líneas). Tools `search_emails`, `get_email`, `send_email`, `list_labels`, `modify_labels`, `auth_status`; resources `gmail://messages`, `gmail://email/{id}`; prompt `draft_email`. El plan pedía `gmail_search/get/send` y 10 tools |
+| T5 | Smoke test y documentación | tester+developer | T4 | parcial | README existente. Smoke test por stdio hecho (sin red). Falta `.mcp.json` de ejemplo y smoke test contra Gmail real con credenciales |
+
+## Divergencias con el plan (a decidir)
+- Nombres de tools: código y tests usan `search_emails`/`get_email`/`send_email`; el plan usa `gmail_*`. Se siguen los tests.
+- Tools: 6 frente a 10 del objetivo del plan. Resources: 1 (+ alias `gmail://message/{id}`) frente a 5. Prompts: 1 frente a 3.
+- HTTP con `fetch` nativo en lugar de `googleapis`.
+- `cc`/`bcc` aceptan una sola dirección.
 
 ## ADR de referencia (ya aprobadas, no se crean nuevas)
 - docs/es/adr/0001-servidor-mcp-gmail.md
@@ -31,8 +43,8 @@ En marcha — código presente en `projects/gmail-mcp-server/` (src, tests, READ
 - Decisiones estructurales: ADR (ya registradas)
 
 ## Próximos pasos
-1. Decidir contrato de tools (`gmail_*` del plan vs. `search_emails`/`send_email` de los tests) y alinear código o tests.
-2. Exportar `createServer` desde `src/mcp/index.ts` o ajustar tests/mcp.test.ts.
-3. Corregir refresh y URL de autorización en `src/oauth.ts` (tests oauth).
-4. Añadir `.mcp.json` y smoke test (T5).
-5. Alinear `package.json` (versión 1.0.0, mover dependencias de desarrollo).
+1. Decidir si se adoptan los nombres `gmail_*` del plan o se actualiza el plan a `search_emails`, etc.
+2. Implementar callback OAuth con `state` para obtener tokens iniciales.
+3. Añadir `.mcp.json` de ejemplo y smoke test contra Gmail con cuenta de prueba.
+4. Sustituir `tests/gmail.test.ts` por pruebas reales o eliminarlo.
+5. Quitar `@modelcontextprotocol/sdk` de `package.json` si no se va a usar.
