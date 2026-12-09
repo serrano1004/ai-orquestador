@@ -48,6 +48,7 @@ services:
     volumes:
       - ./litellm/config.yaml:/app/config.yaml:ro
       - ./litellm/handoff_hook.py:/app/handoff_hook.py:ro
+      - ./litellm/router_hook.py:/app/router_hook.py:ro
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     healthcheck:
       # La imagen no incluye curl; usamos python, que sí está presente.
