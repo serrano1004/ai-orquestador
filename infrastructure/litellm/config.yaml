@@ -45,6 +45,13 @@ model_list:
       additional_drop_params: ["reasoning_effort"]
 
   # ---- Grupos por tipo de tarea ----
+  # smart: enrutado automático por tarea (litellm/router_hook.py). Elige review o code según el contenido.
+  # Esta entrada es solo el respaldo si el hook falla: va a VL.
+  - model_name: smart
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
+      api_key: os.environ/NVIDIA_NIM_API_KEY
+      additional_drop_params: ["reasoning_effort"]
   # code: codificación, depuración, refactor. Primario NVIDIA VL (rápido, ~100 tok/s); respaldo Nemotron (gratuito). Sin Copilot.
   - model_name: code
     litellm_params:
@@ -93,7 +100,7 @@ router_settings:
 litellm_settings:
   drop_params: false
   # Resumen de traspaso al cambiar de proveedor (litellm/handoff_hook.py).
-  callbacks: handoff_hook.handoff
+  callbacks: ["router_hook.router", "handoff_hook.handoff"]
 
 general_settings:
   # Clientes conectados directamente (sin proxy delante): lista vacía según el aviso de LiteLLM.
