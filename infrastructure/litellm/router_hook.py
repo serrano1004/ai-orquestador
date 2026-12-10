@@ -41,8 +41,10 @@ def _text(content) -> str:
 
 def pick_model(messages: list) -> str:
     """Devuelve el grupo real ("review" o "code") para una lista de mensajes."""
+    # Solo el inicio del system prompt: el rol del agente va al principio.
+    # Un system prompt largo que menciona "coordinator" en otro sitio no debe enrutar a review.
     system = " ".join(_text(m.get("content")) for m in messages if m.get("role") == "system")
-    if SYSTEM_ROLE_HINTS.search(system):
+    if SYSTEM_ROLE_HINTS.search(system[:120]):
         return "review"
     last_user = next(
         (_text(m.get("content")) for m in reversed(messages) if m.get("role") == "user"), ""
