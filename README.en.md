@@ -9,7 +9,7 @@ Kilo (coordinator, architect, developer, tester, reviewer, designer)
         │
    LiteLLM  ── retries, cooldown and fallback between providers
         │
-   NVIDIA · Groq · Cloudflare · GitHub Copilot        (+ PostgreSQL for config)
+   NVIDIA · Groq · Cloudflare · OpenRouter   (+ DeepSeek, manual and paid; PostgreSQL for config)
 ```
 
 Projects the agents create live in `projects/`. That folder is **not tracked by git**.
@@ -61,22 +61,39 @@ Put them **only** in `infrastructure/.env`, using your editor. Never paste them 
 | `NVIDIA_API_KEY` | build.nvidia.com | Free, with limits |
 | `GROQ_API_KEY` | console.groq.com | Free, with limits (8000 TPM: small tasks only) |
 | `CLOUDFLARE_API_KEY` and `CLOUDFLARE_ACCOUNT_ID` | dash.cloudflare.com → Workers AI | Free, with limits |
-| GitHub Copilot | Connected in the LiteLLM dashboard, not by variable | Needs a subscription |
+| `OPENROUTER_API_KEY` | openrouter.ai | Free with limits (only `:free` models, last fallback) |
+| `DEEPSEEK_API_KEY` | platform.deepseek.com | **Paid** (prepaid balance). Only for the manual `deepseek` alias |
 
-Without Copilot, the aliases `copilot-sonnet`, `auto` and `review` will not answer. Change the model behind those aliases in `infrastructure/litellm/config.yaml` to one you have.
+Everything is free except `anthropic`, `openai`, `gemini` and `deepseek` (see below).
+
+### Paid models (optional)
+
+By default **nothing is spent**. On start the gateway checks which keys exist and builds the chains with those models only (`infrastructure/litellm/arranque.py`); it does not try models without a key.
+
+To add a paid fallback for when the free ones fail, in `infrastructure/.env`:
+
+```
+RESPALDO_DE_PAGO=anthropic,openai   # anthropic, openai, gemini, deepseek: the ones you want, in order; empty = never
+ANTHROPIC_API_KEY=...               # or OPENAI_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY
+ANTHROPIC_MODELO=anthropic/...      # optional: another model
+```
+
+Then run `bash infrastructure/scripts/setup.sh` again. Paid models are always last in each chain. Agents cannot request them directly and their key is capped at 5 USD per 30 days (based on the prices LiteLLM knows; also set a limit at your provider). The Kilo key keeps its 10 USD cap.
 
 ## How models are assigned
 
 | Alias | First model | Fallback | Used by |
 |---|---|---|---|
-| `code` | NVIDIA Nemotron 3 Ultra | Copilot Sonnet | coordinator, developer, tester |
-| `review` | Copilot Sonnet | Nemotron Ultra | architect, reviewer |
-| `design` | NVIDIA Nemotron VL | Copilot Sonnet | designer |
+| `code` | NVIDIA Nemotron VL | Nemotron Lightning, OpenRouter | coordinator, developer, tester |
+| `review` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | architect, reviewer |
+| `design` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | designer |
 | `fast` | Groq gpt-oss-120b | Cloudflare, Nemotron | auxiliary tasks |
 
 Per-model test results, limits and exclusions: [Models and aliases](docs/en/reference/models-and-aliases.md).
 
 ## Create a project in automatic mode
+
+With the [platform](plataforma/README.md) (web or `ai` command, Spanish docs) the agents work isolated, on free models (with a paid fallback only if you enable it), and retry until the check passes. By hand, with Kilo:
 
 ```bash
 mkdir -p projects/my-game && cd projects/my-game
@@ -106,7 +123,7 @@ Full index: [`docs/en/index.md`](docs/en/index.md).
 
 - The global bash permission in `config/kilo.example.json` is **`ask`**: Kilo asks before running commands. With `allow`, an agent can read your `.env` through an interpreter even when `deny` rules exist.
 - The gateway only listens on `127.0.0.1`. Do not expose it without authentication.
-- `setup.sh` creates the Kilo key with a **10 USD** budget cap. Free models cost nothing, but Copilot can consume quota.
+- `setup.sh` creates the Kilo key with a **10 USD** budget cap. The agents' key only reaches paid models if you enable `RESPALDO_DE_PAGO`, and with a cap.
 
 ## Contributing
 

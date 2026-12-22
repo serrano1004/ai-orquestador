@@ -9,7 +9,7 @@ Kilo (coordinator, architect, developer, tester, reviewer, designer)
         │
    LiteLLM  ── reintentos, cooldown y respaldo entre proveedores
         │
-   NVIDIA · Groq · Cloudflare · GitHub Copilot        (+ PostgreSQL para la config)
+   NVIDIA · Groq · Cloudflare · OpenRouter   (+ DeepSeek, manual y de pago; PostgreSQL para la config)
 ```
 
 Los proyectos que creen los agentes van en `projects/`. Esa carpeta **no se sube a git**.
@@ -61,22 +61,39 @@ Ponlas **solo** en `infrastructure/.env`, con el editor. Nunca las pegues en un 
 | `NVIDIA_API_KEY` | build.nvidia.com | Gratuito con límites |
 | `GROQ_API_KEY` | console.groq.com | Gratuito con límites (8000 TPM: solo sirve para tareas pequeñas) |
 | `CLOUDFLARE_API_KEY` y `CLOUDFLARE_ACCOUNT_ID` | dash.cloudflare.com → Workers AI | Gratuito con límites |
-| GitHub Copilot | Se conecta en el panel de LiteLLM, no por variable | Requiere suscripción |
+| `OPENROUTER_API_KEY` | openrouter.ai | Gratuito con límites (solo modelos `:free`, último respaldo) |
+| `DEEPSEEK_API_KEY` | platform.deepseek.com | **De pago** (saldo prepago). Solo para el alias manual `deepseek` |
 
-Si no tienes Copilot, los alias `copilot-sonnet`, `auto` y `review` no responderán. Cambia el modelo de esos alias en `infrastructure/litellm/config.yaml` por uno que sí tengas.
+Todos son gratuitos salvo `anthropic`, `openai`, `gemini` y `deepseek` (ver abajo).
+
+### Modelos de pago (opcionales)
+
+Por defecto **no se gasta nada**. Al arrancar, el gateway mira qué claves hay y monta las cadenas solo con esos modelos (`infrastructure/litellm/arranque.py`); no prueba con los que no tienen clave.
+
+Para que haya respaldo de pago cuando fallen los gratuitos, en `infrastructure/.env`:
+
+```
+RESPALDO_DE_PAGO=anthropic,openai   # anthropic, openai, gemini, deepseek: los que quieras, en orden; vacío = nunca
+ANTHROPIC_API_KEY=...               # o OPENAI_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY
+ANTHROPIC_MODELO=anthropic/...      # opcional: otro modelo
+```
+
+Y vuelve a ejecutar `bash infrastructure/scripts/setup.sh`. Los de pago van siempre al final de cada cadena. Los agentes no pueden pedirlos directamente y su clave tiene un tope de 5 USD cada 30 días (según los precios que conozca LiteLLM; pon además un límite en tu proveedor). La clave de Kilo mantiene su tope de 10 USD.
 
 ## Cómo se reparten los modelos
 
 | Alias | Primer modelo | Respaldo | Lo usan |
 |---|---|---|---|
-| `code` | NVIDIA Nemotron 3 Ultra | Copilot Sonnet | coordinator, developer, tester |
-| `review` | Copilot Sonnet | Nemotron Ultra | architect, reviewer |
-| `design` | NVIDIA Nemotron VL | Copilot Sonnet | designer |
+| `code` | NVIDIA Nemotron VL | Nemotron Lightning, OpenRouter | coordinator, developer, tester |
+| `review` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | architect, reviewer |
+| `design` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | designer |
 | `fast` | Groq gpt-oss-120b | Cloudflare, Nemotron | tareas auxiliares |
 
 Resultados de las pruebas por modelo, límites y exclusiones: [Modelos y alias](docs/es/reference/models-and-aliases.md).
 
 ## Crear un proyecto en modo automático
+
+Con la [plataforma](plataforma/README.md) (web o comando `ai`), los agentes trabajan aislados, con modelos gratuitos (o con respaldo de pago si lo activas), y reintentan hasta que la comprobación pasa. A mano, con Kilo:
 
 ```bash
 mkdir -p projects/mi-juego && cd projects/mi-juego
@@ -106,7 +123,7 @@ Organizada con [Diátaxis](https://diataxis.fr/). Empieza por el tutorial si es 
 
 - El bash global de `config/kilo.example.json` está en **`ask`**: Kilo te pregunta antes de ejecutar comandos. Con `allow`, un agente puede leer tu `.env` usando un intérprete aunque haya reglas `deny`.
 - El gateway solo escucha en `127.0.0.1`. No lo expongas sin autenticación.
-- `setup.sh` crea la clave de Kilo con un presupuesto máximo de **10 USD**. Con modelos gratuitos no se gasta, pero Copilot puede consumir cuota.
+- `setup.sh` crea la clave de Kilo con un presupuesto máximo de **10 USD**. La clave de los agentes solo llega a modelos de pago si activas `RESPALDO_DE_PAGO`, y con tope.
 
 ## Contribuir
 

@@ -37,9 +37,19 @@ services:
       # Claves de proveedores: definidas en .env, nunca en este archivo.
       NVIDIA_NIM_API_KEY: ${NVIDIA_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # Modelos de pago como último respaldo (litellm/arranque.py). Vacío: nunca se gasta.
+      RESPALDO_DE_PAGO: ${RESPALDO_DE_PAGO:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODELO: ${ANTHROPIC_MODELO:-anthropic/claude-sonnet-5-6}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODELO: ${OPENAI_MODELO:-openai/gpt-6.1-terra}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini/gemini-3.8-flash}
       # Resumen de traspaso entre modelos (litellm/handoff_hook.py)
       HANDOFF_ENABLED: ${HANDOFF_ENABLED:-true}
-      HANDOFF_PRIMARY_MODELS: github_copilot/claude-sonnet-5.5,nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
+      HANDOFF_PRIMARY_MODELS: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b,nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b,openrouter/nvidia/nemotron-3-ultra-550b-a55b:free,openrouter/nvidia/nemotron-3.5-super-vl:free,deepseek/deepseek-flash,anthropic/claude,openai/gpt-6,gemini/gemini
       HANDOFF_SUMMARY_MODEL: nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b
       HANDOFF_THRESHOLD_CHARS: ${HANDOFF_THRESHOLD_CHARS:-2000000}
       HANDOFF_KEEP_LAST: ${HANDOFF_KEEP_LAST:-6}
@@ -49,6 +59,8 @@ services:
       - ./litellm/config.yaml:/app/config.yaml:ro
       - ./litellm/handoff_hook.py:/app/handoff_hook.py:ro
       - ./litellm/router_hook.py:/app/router_hook.py:ro
+      - ./litellm/arranque.py:/app/arranque.py:ro
+    entrypoint: ["python", "/app/arranque.py"]
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     healthcheck:
       # La imagen no incluye curl; usamos python, que sí está presente.

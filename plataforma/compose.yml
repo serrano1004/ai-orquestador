@@ -1,0 +1,21 @@
+# Contenedor de cada intento de un agente. Lo lanza ai.py con `docker compose run`.
+name: ai-plataforma
+
+services:
+  agente:
+    image: ai-agente:1
+    working_dir: /work
+    networks: [ai-agentes]
+    environment:
+      # Única credencial que entra: la clave de los agentes, que el gateway limita a modelos gratuitos.
+      KILO_LITELLM_KEY: ${AI_AGENTS_KEY:?falta AI_AGENTS_KEY, ejecuta infrastructure/scripts/setup.sh}
+      KILO_TELEMETRY_LEVEL: "off"
+      XDG_CONFIG_HOME: /etc/ai-config
+    mem_limit: 4g
+    pids_limit: 1024
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+networks:
+  ai-agentes:
+    external: true

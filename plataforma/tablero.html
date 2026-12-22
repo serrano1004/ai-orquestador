@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI · encargos</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--fondo:#f4f5f2;--papel:#fff;--tinta:#1d2327;--suave:#667077;--linea:#d9ddd6;--marca:#1f4bd8;--bien:#17713f;--mal:#b3261e;--curso:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--fondo:#15181a;--papel:#1d2124;--tinta:#e8eae6;--suave:#9aa3a8;--linea:#2f3539;--marca:#8aa8ff;--bien:#6fd09a;--mal:#ff8a80;--curso:#e7b652}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:28px;max-width:1280px;margin:0 auto;padding:24px}
+@media (max-width:760px){main{grid-template-columns:1fr;padding:16px}}
+h1{font-size:19px;margin:0 0 16px;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 4px;overflow-wrap:anywhere}
+h3{font-size:14px;margin:22px 0 6px}
+form{display:grid;gap:8px;padding-bottom:18px;border-bottom:2px solid var(--tinta)}
+label{display:grid;gap:3px;font-size:13px;color:var(--suave)}
+input,textarea{font:inherit;color:var(--tinta);background:var(--papel);border:1px solid var(--linea);border-radius:4px;padding:8px}
+textarea{min-height:96px;resize:vertical}
+button{font:inherit;font-weight:600;border:1px solid var(--marca);background:var(--marca);color:var(--papel);border-radius:4px;padding:8px 14px;cursor:pointer}
+button.quieto{background:transparent;color:var(--marca)}
+:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+li button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;color:var(--tinta);border:0;border-bottom:1px solid var(--linea);border-radius:0;padding:11px 8px;font-weight:400}
+li button[aria-current=true]{background:var(--papel);box-shadow:inset 3px 0 0 var(--marca)}
+li strong{overflow-wrap:anywhere}
+li small{grid-column:1/-1;color:var(--suave)}
+.estado{font-weight:600;font-size:13px}
+.ok{color:var(--bien)}.necesita_ayuda{color:var(--mal)}.trabajando,.comprobando,.en_cola{color:var(--curso)}.parado{color:var(--suave)}
+.datos{color:var(--suave);margin:0 0 12px;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+pre{margin:0;background:var(--papel);border:1px solid var(--linea);border-radius:4px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+#aviso{color:var(--mal);min-height:1.4em;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>Encargos a los agentes</h1>
+<form id="nuevo">
+<label>Proyecto<input name="name" required pattern="[a-z0-9][a-z0-9\-]{0,39}" placeholder="lista-compra" autocomplete="off"></label>
+<label>Qué quieres que hagan<textarea name="prompt" required></textarea></label>
+<label>Se da por bueno si este comando termina bien<input name="check" value="python3 -m pytest -q"></label>
+<label>Intentos como mucho<input name="max_attempts" type="number" min="1" max="10" value="4"></label>
+<button>Encargar</button>
+<p id="aviso" role="alert"></p>
+</form>
+<ul id="lista"></ul>
+</section>
+<section id="detalle"><p class="datos">Elige un encargo para ver qué están haciendo.</p></section>
+</main>
+<script>
+const NOMBRES={en_cola:'En cola',trabajando:'Trabajando',comprobando:'Comprobando',ok:'Hecho',necesita_ayuda:'Te necesita',parado:'Parado'}
+const $=(s)=>document.querySelector(s)
+let elegido=null
+
+// Todo se pinta con textContent: los nombres y registros los escriben los agentes.
+const nodo=(etiqueta,texto,clase)=>{const n=document.createElement(etiqueta);if(texto!=null)n.textContent=texto;if(clase)n.className=clase;return n}
+
+async function api(ruta,cuerpo){
+  const r=await fetch('/api/'+ruta,cuerpo===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-AI':'1'},body:JSON.stringify(cuerpo)})
+  const datos=await r.json()
+  if(!r.ok)throw new Error(datos.error)
+  return datos
+}
+
+async function lista(){
+  const trabajos=await api('trabajos')
+  const ul=$('#lista'),foco=document.activeElement?.dataset?.id
+  ul.replaceChildren(...trabajos.map(t=>{
+    const li=nodo('li'),b=nodo('button')
+    b.type='button';b.dataset.id=t.id;b.setAttribute('aria-current',t.id===elegido)
+    b.append(nodo('strong',t.name),nodo('span',NOMBRES[t.status],'estado '+t.status),nodo('small',`Intento ${t.attempts} de ${t.max_attempts}${t.note?' · '+t.note:''}`))
+    b.onclick=()=>{elegido=t.id;pintar()}
+    li.append(b);return li
+  }))
+  if(!trabajos.length)ul.append(nodo('li','Todavía no hay encargos.','datos'))
+  if(foco)ul.querySelector(`[data-id="${foco}"]`)?.focus()
+}
+
+async function detalle(){
+  if(!elegido)return
+  const t=await api('trabajos/'+elegido)
+  const caja=$('#detalle')
+  const abierto=['en_cola','trabajando','comprobando'].includes(t.status)
+  const accion=nodo('button',abierto?'Parar':'Volver a intentar','quieto')
+  accion.type='button'
+  accion.onclick=async()=>{await intentar(()=>api(`trabajos/${t.id}/${abierto?'parar':'reanudar'}`,{}));pintar()}
+  const estado=nodo('p',null,'datos')
+  estado.append(nodo('span',NOMBRES[t.status],'estado '+t.status),document.createTextNode(` · intento ${t.attempts} de ${t.max_attempts}${t.note?' · '+t.note:''}`))
+  const salida=nodo('pre',t.agent_log||'Sin salida todavía.')
+  caja.replaceChildren(nodo('h2',t.name),estado,accion,nodo('h3','Encargo'),nodo('p',t.prompt),nodo('h3','Carpeta'),nodo('code',t.folder),
+    nodo('h3','Comprobación'),nodo('code',t.check_cmd))
+  if(t.progress)caja.append(nodo('h3','Por dónde van'),nodo('pre',t.progress))
+  if(t.check_log)caja.append(nodo('h3','Última comprobación'),nodo('pre',t.check_log))
+  caja.append(nodo('h3','Lo que hacen los agentes'),salida)
+  salida.scrollTop=salida.scrollHeight
+}
+
+async function intentar(accion){
+  try{await accion();$('#aviso').textContent=''}catch(e){$('#aviso').textContent=e.message}
+}
+const pintar=()=>intentar(async()=>{await lista();await detalle()})
+
+$('#nuevo').onsubmit=async(e)=>{
+  e.preventDefault()
+  await intentar(async()=>{
+    const {id}=await api('trabajos',Object.fromEntries(new FormData(e.target)))
+    elegido=id;e.target.reset();await lista();await detalle()
+  })
+}
+let estadoAnterior=''
+async function refrescar(){
+  await intentar(async()=>{
+    await lista()
+    // El detalle solo se repinta si algo cambia, para no mover lo que estés leyendo.
+    if(elegido){const t=await api('trabajos/'+elegido);const huella=JSON.stringify(t)
+      if(huella!==estadoAnterior){estadoAnterior=huella;await detalle()}}
+  })
+  setTimeout(refrescar,3000)
+}
+refrescar()
+</script>
+</body>
+</html>

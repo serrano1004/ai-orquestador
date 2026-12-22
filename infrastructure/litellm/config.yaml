@@ -1,11 +1,13 @@
 # Configuración de LiteLLM. Las API keys se leen de variables de entorno (.env), nunca se escriben aquí.
 # Nota: con STORE_MODEL_IN_DB, la base del gateway es la fuente real de modelos; este archivo es la referencia.
 model_list:
-  # Modelo lógico "auto": prioridad copilot-sonnet, con fallback en el orden de router_settings.fallbacks.
+  # Modelo lógico "auto": Nemotron Ultra, con respaldo en el orden de router_settings.fallbacks.
+  # Al arrancar, arranque.py deja solo los modelos con clave. Las cadenas de abajo son gratuitas;
+  # los de pago (anthropic, openai, gemini, deepseek) los añade él al final si están en RESPALDO_DE_PAGO.
   - model_name: auto
     litellm_params:
-      model: github_copilot/claude-sonnet-5.5
-      litellm_credential_name: github-copilot
+      model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b
+      api_key: os.environ/NVIDIA_NIM_API_KEY
 
   # NVIDIA NIM. Clave desde NVIDIA_NIM_API_KEY (en .env como NVIDIA_API_KEY).
   - model_name: nvidia-nemotron
@@ -23,11 +25,36 @@ model_list:
       model: cloudflare/@cf/openai/gpt-oss-120b
       api_key: os.environ/CLOUDFLARE_API_KEY
       account_id: os.environ/CLOUDFLARE_ACCOUNT_ID
-  # GitHub Copilot por OAuth. Credencial creada en el dashboard con nombre github-copilot.
-  - model_name: copilot-sonnet
+  # OpenRouter, solo modelos «:free» (coste 0). Último respaldo: sin créditos comprados son 50 peticiones al día.
+  - model_name: openrouter-ultra
     litellm_params:
-      model: github_copilot/claude-sonnet-5.5
-      litellm_credential_name: github-copilot
+      model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: openrouter-vl
+    litellm_params:
+      model: openrouter/nvidia/nemotron-3.5-super-vl:free
+      api_key: os.environ/OPENROUTER_API_KEY
+
+  # DE PAGO (no probados: sin clave). El modelo de cada uno se cambia con <PROVEEDOR>_MODELO.
+  - model_name: anthropic
+    litellm_params:
+      model: os.environ/ANTHROPIC_MODELO
+      api_key: os.environ/ANTHROPIC_API_KEY
+      drop_params: true
+  - model_name: openai
+    litellm_params:
+      model: os.environ/OPENAI_MODELO
+      api_key: os.environ/OPENAI_API_KEY
+      drop_params: true
+  - model_name: gemini
+    litellm_params:
+      model: os.environ/GEMINI_MODELO
+      api_key: os.environ/GEMINI_API_KEY
+      drop_params: true
+  - model_name: deepseek
+    litellm_params:
+      model: deepseek/deepseek-flash
+      api_key: os.environ/DEEPSEEK_API_KEY
 
   # NVIDIA Nemotron 3 Ultra (550B). Probado: chat 0.6 s, tool calling OK.
   - model_name: nvidia-ultra
@@ -58,10 +85,10 @@ model_list:
       model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
       api_key: os.environ/NVIDIA_NIM_API_KEY
       additional_drop_params: ["reasoning_effort"]
-  # design: diseño de UI y documentación. Primario NVIDIA VL (multimodal), respaldo Copilot. Imágenes sin probar.
+  # design: diseño de UI y documentación. Nemotron 3 Ultra (el grande, lento); respaldo VL, que admite imágenes (sin probar).
   - model_name: design
     litellm_params:
-      model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
+      model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b
       api_key: os.environ/NVIDIA_NIM_API_KEY
   # review: plan y razonamiento profundo (arquitecto, revisor). Nemotron 3 Ultra (lento, razona); respaldo VL.
   - model_name: review
@@ -91,10 +118,11 @@ router_settings:
   # Orden de conmutación desde "auto".
   fallbacks:
     # auto: orden aprobado sin Groq (Groq queda en el grupo fast).
-    - auto: [nvidia-ultra, nvidia-nemotron, cf-gpt-oss]
-    - code: [nvidia-nemotron]
-    - design: [copilot-sonnet]
-    - review: [nvidia-vl]
+    - auto: [nvidia-nemotron, cf-gpt-oss, openrouter-ultra]
+    - smart: [nvidia-nemotron, openrouter-vl]
+    - code: [nvidia-nemotron, openrouter-vl]
+    - design: [nvidia-vl, openrouter-ultra]
+    - review: [nvidia-vl, openrouter-ultra]
     - fast: [cf-gpt-oss, nvidia-nemotron]
 
 litellm_settings:

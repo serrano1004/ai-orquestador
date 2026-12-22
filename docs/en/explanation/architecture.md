@@ -5,7 +5,7 @@ Kilo (coordinator, architect, developer, tester, reviewer, designer)
         │
    LiteLLM  ── retries, cooldown and fallback between providers
         │
-   NVIDIA · Groq · Cloudflare · GitHub Copilot        (+ PostgreSQL for configuration)
+   NVIDIA · Groq · Cloudflare · OpenRouter   (+ DeepSeek, manual and paid; PostgreSQL for configuration)
 ```
 
 ## The three pieces

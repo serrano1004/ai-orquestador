@@ -19,7 +19,7 @@ say "1/4 Fichero .env"
 [ -n "$(getv LITELLM_PORT)" ]       || setv LITELLM_PORT 4000
 PORT="$(getv LITELLM_PORT)"
 echo "Claves del gateway generadas. Las de proveedores se rellenan a mano en $ENV (todas opcionales, pero necesitas al menos una)."
-for k in NVIDIA_API_KEY GROQ_API_KEY CLOUDFLARE_API_KEY; do [ -n "$(getv $k)" ] && echo "  ok  $k" || echo "  --  $k (vacía)"; done
+for k in NVIDIA_API_KEY GROQ_API_KEY CLOUDFLARE_API_KEY OPENROUTER_API_KEY; do [ -n "$(getv $k)" ] && echo "  ok  $k" || echo "  --  $k (vacía)"; done
 
 say "2/4 Contenedores"
 ( cd "$INFRA" && docker compose up -d )
@@ -36,6 +36,20 @@ if [ -z "$(getv KILO_LITELLM_KEY)" ]; then
       | python3 -c 'import sys,json;print(json.load(sys.stdin)["key"])')
   setv KILO_LITELLM_KEY "$K"; echo "Clave creada con presupuesto máximo de 10 USD (cámbialo en LiteLLM si quieres)."
 else echo "Ya existe."; fi
+# Los agentes autónomos tienen clave propia. Solo incluye los modelos de pago si están en RESPALDO_DE_PAGO
+# (el gateway comprueba la clave también en los respaldos); pedirlos directamente lo rechaza router_hook.py.
+AGENT_MODELS='["smart","code","review","design","fast","nvidia-nemotron","nvidia-ultra","nvidia-vl","groq-gpt-oss","cf-gpt-oss","openrouter-ultra","openrouter-vl"]'
+AGENT_KEY_BODY=$(python3 -c '
+import json, sys
+free, paid = json.loads(sys.argv[1]), [n.strip() for n in sys.argv[2].split(",") if n.strip() in ("anthropic", "openai", "gemini", "deepseek")]
+body = {"key_alias": "agentes-gratis", "models": free + paid, "max_budget": 5, "budget_duration": "30d"}
+if sys.argv[3]: body["key"] = sys.argv[3]
+print(json.dumps(body))' "$AGENT_MODELS" "$(getv RESPALDO_DE_PAGO)" "$(getv AI_AGENTS_KEY)")
+ROUTE=generate; [ -n "$(getv AI_AGENTS_KEY)" ] && ROUTE=update  # «update» aplica cambios a la clave que ya existe
+R=$(curl -fsS "http://127.0.0.1:$PORT/key/$ROUTE" -H "Authorization: Bearer $(getv LITELLM_MASTER_KEY)" \
+    -H 'Content-Type: application/json' -d "$AGENT_KEY_BODY")
+[ "$ROUTE" = update ] || setv AI_AGENTS_KEY "$(printf '%s' "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin)["key"])')"
+echo "Clave de los agentes lista (respaldo de pago: $(getv RESPALDO_DE_PAGO | grep . || echo no); tope 5 USD cada 30 días)."
 
 say "4/4 Skills de terceros"
 bash "$INFRA/scripts/install-skills.sh"
