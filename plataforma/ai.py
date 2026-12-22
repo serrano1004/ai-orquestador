@@ -232,7 +232,9 @@ def write_config(job_id):
     path.mkdir(parents=True, exist_ok=True)
     (path / "kilo.json").write_text(json.dumps(kilo_config(), indent=2), encoding="utf-8")
     brevity = (CODE.parent / "config" / "instrucciones-brevedad.md").read_text(encoding="utf-8")
-    (path.parent / "instrucciones.md").write_text(brevity + SAVE_CONTEXT, encoding="utf-8")
+    guide = os.environ.get("AI_GUIA", str(CODE / "guia-codigo.md"))  # vacía: sin guía (para medir)
+    guide = Path(guide).read_text(encoding="utf-8") if guide else ""
+    (path.parent / "instrucciones.md").write_text(brevity + SAVE_CONTEXT + guide, encoding="utf-8")
     return path.parent
 
 
