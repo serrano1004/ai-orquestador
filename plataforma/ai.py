@@ -166,7 +166,8 @@ def log_tail(job_id, limit=20000):
 
 
 def clean(text):
-    return re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", text)
+    """Lo que escribe un agente no debe poder dar órdenes a la terminal: fuera colores, OSC y controles."""
+    return re.sub(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b\[[0-9;?]*[ -/]*[@-~]|[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", text)
 
 
 # --- contenedores ------------------------------------------------------------
@@ -245,6 +246,7 @@ def in_project(job, command, exam=None, timeout=CHECK_TIMEOUT):
     """Corre un comando sobre el proyecto sin red ni claves."""
     name = f"ai-check-{job['id']}"
     args = ["docker", "run", "--rm", "--network", "none", "--memory", "2g", "--pids-limit", "512",
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
             "--name", name, "-v", f"{PROJECTS / job['name']}:/work"]
     if exam:
         args += ["-v", f"{exam}:/examen:ro"]
@@ -256,13 +258,20 @@ def in_project(job, command, exam=None, timeout=CHECK_TIMEOUT):
     return result.returncode, clean(result.stdout + result.stderr)
 
 
+# -I y /work al FINAL de la ruta: un pytest.py plantado por el agente no suplanta al de verdad.
+# ponytail: el código del agente corre en el mismo proceso que el examen, así que uno hostil aún podría
+# leerlo o forzar la salida; para impedirlo habría que examinar desde fuera del proceso.
+EXAM_COMMAND = ("python3 -I -c \"import sys, pytest; sys.path.append('/work'); "
+                "sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', '-c', '/dev/null', '--rootdir=/examen', '/examen']))\"")
+
+
 def run_check(job):
     """La comprobación del encargo y, si lo hay, el examen oculto."""
     code, output = in_project(job, job["check_cmd"])
     exam = exam_dir(job)
     if code or not exam:
         return code, output
-    code, hidden = in_project(job, "PYTHONPATH=/work python3 -m pytest -q -p no:cacheprovider /examen", exam)
+    code, hidden = in_project(job, EXAM_COMMAND, exam)
     return code, f"{output}\n--- examen oculto ---\n{hidden}"
 
 

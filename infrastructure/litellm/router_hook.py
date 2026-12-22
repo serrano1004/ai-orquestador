@@ -61,7 +61,8 @@ class AutoRouter(CustomLogger):
     async def async_pre_call_hook(self, user_api_key_dict, cache, data, call_type):
         if isinstance(data, dict) and getattr(user_api_key_dict, "key_alias", None) == AGENTS_KEY:
             # A los de pago un agente solo llega por el respaldo que configure el gateway, nunca pidiéndolos.
-            for key in ("fallbacks", "context_window_fallbacks", "content_policy_fallbacks"):
+            for key in ("fallbacks", "context_window_fallbacks", "content_policy_fallbacks",
+                        "router_settings_override"):
                 data.pop(key, None)
             if data.get("model") in PAID:
                 raise HTTPException(status_code=403, detail="Los agentes no pueden pedir modelos de pago")

@@ -177,6 +177,9 @@ class Safety(Base):
             if params["model"].startswith(("groq/", "cloudflare/")):
                 self.assertEqual((params.get("input_cost_per_token"), params.get("output_cost_per_token")), (0, 0), entry["model_name"])
 
+    def test_agent_output_cannot_drive_the_terminal(self):
+        self.assertEqual(ai.clean("a\x1b]52;c;eHg=\x07b\x1b[31mc\x1b[0m\rd\te\n"), "abcd\te\n")
+
     def test_openrouter_is_only_used_with_free_models(self):
         config = (ai.CODE.parent / "infrastructure" / "litellm" / "config.yaml").read_text(encoding="utf-8")
         models = re.findall(r"^\s+model: (openrouter/\S+)", config, re.MULTILINE)

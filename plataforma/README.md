@@ -38,6 +38,8 @@ Estados: `en_cola`, `trabajando`, `comprobando`, `ok` (la comprobación pasó) y
 
 Los agentes escriben sus propias pruebas, así que «ok» solo significa que pasan las suyas. Para juzgar de verdad, deja pruebas tuyas en `projects/.ai/examenes/<nombre>/`. Los agentes no ven la carpeta; si fallan, reciben la salida del error (que incluye el fragmento de la prueba que falla).
 
+Límite: el examen importa el código del agente, así que un código hostil a propósito podría leerlo o forzar la salida. Protege de errores y atajos, no de un atacante.
+
 ## Aislamiento
 
 | Qué | Cómo |
