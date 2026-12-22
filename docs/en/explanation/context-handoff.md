@@ -9,7 +9,7 @@ The handoff (`handoff_hook.py`) prevents this: before sending the request to a m
 - **The last messages are kept verbatim** because they are what the model needs to continue without losing the thread.
 - **The summary keeps paths, commands, function names, tool identifiers and exact errors.** A vague summary ("we fixed the login") does not let the model continue; one with exact data does.
 - **If the summary fails, the request continues without a summary.** A long request is better than blocking the agent.
-- **The history sent to Groq is summarized**, and the history sent to Copilot is not, because the 8000 TPM limit of Groq's free plan makes it necessary.
+- **The history sent to Groq is summarized**, and the history sent to Nemotron Ultra or VL is not, because the 8000 TPM limit of Groq's free plan makes it necessary.
 
 ## What we do not know
 

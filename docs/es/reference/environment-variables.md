@@ -13,5 +13,11 @@ Se definen en `infrastructure/.env` (plantilla: `.env.example`). **Ese fichero n
 | `CLOUDFLARE_API_KEY` | Tú | Ídem | Necesita también `CLOUDFLARE_ACCOUNT_ID` |
 | `CLOUDFLARE_ACCOUNT_ID` | Tú | Con Cloudflare | |
 | `KILO_LITELLM_KEY` | `setup.sh` | Sí | Clave virtual para Kilo, con presupuesto máximo de 10 USD |
+| `AI_AGENTS_KEY` | `setup.sh` | Para la plataforma | Clave de los agentes autónomos: solo modelos gratuitos |
+| `OPENROUTER_API_KEY` | Tú | No | Solo modelos `:free`, último respaldo |
+| `DEEPSEEK_API_KEY` | Tú | No | **De pago**. Alias `deepseek` |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | Tú | No | **De pago**. Alias `anthropic`, `openai`, `gemini`; modelo con `<PROVEEDOR>_MODELO` |
+| `RESPALDO_DE_PAGO` | Tú | No | `anthropic`, `openai`, `gemini`, `deepseek`: últimos respaldos. Vacío: nunca se gasta solo |
+| `OLLAMA_API_BASE`, `OLLAMA_MODELO` | Tú | No | Modelo local de último recurso. Vacía la dirección: no se usa |
 
 Las variables `HANDOFF_*` tienen valores por defecto y se describen en [Parámetros de respaldo](fallback-parameters.md).

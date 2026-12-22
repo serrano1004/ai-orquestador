@@ -4,7 +4,6 @@ Busca tu síntoma y aplica la solución.
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| `401` en `copilot-sonnet`, "Connect GitHub Copilot…" | La clave de Kilo no está ligada al usuario que hizo la conexión OAuth | Crea la clave con ese usuario y comprueba que la conexión aparece en "Your connections" del panel |
 | `Request too large … TPM` en Groq | Plan gratuito: 8000 TPM. Kilo envía unos 17k tokens de base | Usa Groq solo en `fast`, con peticiones pequeñas |
 | `model not found` tras editar el YAML | La base de datos manda | Ver [Cambiar el modelo](change-a-model.md) |
 | El contenedor `litellm` sale `unhealthy` | El healthcheck usa python (la imagen no trae curl) | `docker compose logs litellm` |

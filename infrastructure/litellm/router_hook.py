@@ -17,9 +17,12 @@ herramienta; entonces se usa el último mensaje de usuario anterior.
 
 import re
 
+from fastapi import HTTPException
 from litellm.integrations.custom_logger import CustomLogger
 
 ALIAS = "smart"
+PAID = ("anthropic", "openai", "gemini", "deepseek")
+AGENTS_KEY = "agentes-gratis"  # alias de la clave de los agentes (setup.sh)
 
 SYSTEM_ROLE_HINTS = re.compile(
     r"arquitecto|revisor|coordinador|architect|reviewer|coordinator", re.IGNORECASE
@@ -56,6 +59,13 @@ def pick_model(messages: list) -> str:
 
 class AutoRouter(CustomLogger):
     async def async_pre_call_hook(self, user_api_key_dict, cache, data, call_type):
+        if isinstance(data, dict) and getattr(user_api_key_dict, "key_alias", None) == AGENTS_KEY:
+            # A los de pago un agente solo llega por el respaldo que configure el gateway, nunca pidiéndolos.
+            for key in ("fallbacks", "context_window_fallbacks", "content_policy_fallbacks",
+                        "router_settings_override"):
+                data.pop(key, None)
+            if data.get("model") in PAID:
+                raise HTTPException(status_code=403, detail="Los agentes no pueden pedir modelos de pago")
         if isinstance(data, dict) and data.get("model") == ALIAS:
             data["model"] = pick_model(data.get("messages") or [])
             print(f"ROUTE smart -> {data['model']}", flush=True)

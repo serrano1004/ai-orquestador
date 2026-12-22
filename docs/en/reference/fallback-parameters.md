@@ -22,7 +22,7 @@ Defined in `docker-compose.yml`, implemented in `infrastructure/litellm/handoff_
 | Variable | Default value | Meaning |
 |---|---|---|
 | `HANDOFF_ENABLED` | `true` | Enables the summary |
-| `HANDOFF_PRIMARY_MODELS` | `github_copilot/claude-sonnet-5.5` | Large-context models that are not summarized |
+| `HANDOFF_PRIMARY_MODELS` | Nemotron Ultra and VL (set in `docker-compose.yml`) | Large-context models that are not summarized |
 | `HANDOFF_SUMMARY_MODEL` | `nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b` | Who writes the summary |
 | `HANDOFF_THRESHOLD_CHARS` | `24000` | History size from which it is summarized |
 | `HANDOFF_KEEP_LAST` | `6` | Recent messages that are kept verbatim |

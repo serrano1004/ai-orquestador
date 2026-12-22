@@ -11,17 +11,23 @@ Source: `infrastructure/litellm/config.yaml`. Statuses have dates; provider limi
 | `nvidia-nemotron` | NVIDIA `nemotron-3.5-lightning-30b-a3b` | `NVIDIA_API_KEY` | Chat 0.35 s. Tools: OK |
 | `groq-gpt-oss` | Groq `openai/gpt-oss-120b` | `GROQ_API_KEY` | OK. Free plan: 8000 TPM, not suitable as the main Kilo model |
 | `cf-gpt-oss` | Cloudflare `@cf/openai/gpt-oss-120b` | `CLOUDFLARE_API_KEY` and `CLOUDFLARE_ACCOUNT_ID` | Simple answers: OK. **Fails in agent loops** (400 from the adapter) |
-| `copilot-sonnet` | GitHub Copilot `claude-sonnet-5.5` | OAuth connection in the dashboard | OK. Depends on your subscription |
+| `openrouter-ultra`, `openrouter-vl` | OpenRouter, Nemotron Ultra and VL `:free` | `OPENROUTER_API_KEY` | Chat and tools: OK (2026-12-22). Last fallback; 50 requests a day without purchased credits |
+| `deepseek` | DeepSeek `deepseek-flash` (**paid**) | `DEEPSEEK_API_KEY` | **Not tested** (no key). Manual, or last fallback with `RESPALDO_DE_PAGO` |
+| `local` | `lfm3:1.7b` on Ollama | No key; `OLLAMA_API_BASE` | Last resort. Uses tools and read 14,000 tokens in 60 s on CPU (2026-12-22) |
+| `anthropic`, `openai`, `gemini` | Claude Sonnet 5.6, GPT-6.1 Terra, Gemini 3.8 Flash (**paid**) | `<PROVIDER>_API_KEY` | **Not tested** (no key). The fallback path was tested with a free model standing in (2026-12-22) |
 
 ## Groups
 
+On start the gateway drops models without a key; if the primary is missing, the group moves to the next one. Enabled paid models go last.
+
 | Group | Primary | Fallback | Used by |
 |---|---|---|---|
-| `code` | `nvidia-ultra` | `copilot-sonnet` | coordinator, developer, tester |
-| `review` | `copilot-sonnet` | `nvidia-ultra` | architect, reviewer |
-| `design` | `nvidia-vl` | `copilot-sonnet` | designer. Measured latency: 0.8 s to 25 s with the same prompt |
+| `smart` | routes to `code` or `review` depending on the task | that of the chosen group | developer, tester |
+| `code` | `nvidia-vl` | `nvidia-nemotron`, `openrouter-vl` | code |
+| `review` | `nvidia-ultra` | `nvidia-vl`, `openrouter-ultra` | coordinator, architect, reviewer |
+| `design` | `nvidia-ultra` | `nvidia-vl`, `openrouter-ultra` | designer |
 | `fast` | `groq-gpt-oss` | `cf-gpt-oss`, `nvidia-nemotron` | Kilo auxiliary model (titles, summaries) |
-| `auto` | `copilot-sonnet` | `nvidia-ultra`, `nvidia-nemotron`, `cf-gpt-oss` | general use |
+| `auto` | `nvidia-ultra` | `nvidia-nemotron`, `cf-gpt-oss`, `openrouter-ultra` | general use |
 
 ## Test battery results (2026-11-24)
 
@@ -31,7 +37,7 @@ Nine tests: code, tool call, JSON, reasoning, Spanish with constraints, locating
 |---|---|---|
 | `nvidia-ultra` | 9 of 9 | 139 s |
 | `nvidia-nemotron` | 9 of 9 | 48 s |
-| `copilot-sonnet` | 8 of 9 | 18 s |
+| `copilot-sonnet` (removed) | 8 of 9 | 18 s |
 | `groq-gpt-oss` | 8 of 9 | 10 s |
 | `nvidia-vl` | 8 of 9 | 142 s |
 | `cf-gpt-oss` | 7 of 9 | 46 s |

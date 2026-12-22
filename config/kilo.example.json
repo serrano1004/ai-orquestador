@@ -124,7 +124,7 @@
     "designer": {
       "description": "Diseña e implementa interfaces web a partir de mockups o descripciones, con revisión visual",
       "mode": "subagent",
-      "model": "litellm/smart",
+      "model": "litellm/design",
       "prompt": "Eres el diseñador web. Usa la skill frontend-design. Si recibes una imagen, descríbela con precisión (estructura, espaciados, colores, tipografía) antes de codificar. Entrega HTML/CSS responsive (sin scroll horizontal a 360px) y verifica con webapp-testing. No tocas lógica de backend.",
       "permission": {
         "edit": {
@@ -188,10 +188,6 @@
         "code": {
           "name": "code"
         },
-        "copilot-sonnet": {
-          "name": "copilot-sonnet",
-          "reasoning": true
-        },
         "design": {
           "name": "design"
         },
@@ -202,6 +198,11 @@
           "name": "nvidia-nemotron",
           "reasoning": true
         },
+        "deepseek": { "name": "deepseek (de pago)", "reasoning": true },
+        "local": { "name": "local (Ollama)" },
+        "anthropic": { "name": "anthropic (de pago)" },
+        "openai": { "name": "openai (de pago)" },
+        "gemini": { "name": "gemini (de pago)" },
         "nvidia-ultra": {
           "name": "nvidia-ultra",
           "reasoning": true

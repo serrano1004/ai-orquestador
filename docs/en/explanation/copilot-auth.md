@@ -1,5 +1,7 @@
 # Explanation: why Copilot is different
 
+> Since 2026-12-22 the gateway has no Copilot models (every alias except `deepseek` is free). This page only applies if you add it back.
+
 The other providers use a key that you paste into `.env`. GitHub Copilot uses **OAuth per user**: you connect your account in the LiteLLM dashboard and the credential is tied to that person.
 
 Two consequences follow:
