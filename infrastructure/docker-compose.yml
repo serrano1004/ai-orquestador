@@ -49,7 +49,7 @@ services:
       GEMINI_MODELO: ${GEMINI_MODELO:-gemini/gemini-3.8-flash}
       # Ollama como último recurso. Apagado mientras OLLAMA_API_BASE esté vacío.
       OLLAMA_API_BASE: ${OLLAMA_API_BASE:-}
-      OLLAMA_MODELO: ${OLLAMA_MODELO:-ollama_chat/lfm3:1.7b-q4_K_M}
+      OLLAMA_MODELO: ${OLLAMA_MODELO:-ollama_chat/qwen3.5:4b}
       # Resumen de traspaso entre modelos (litellm/handoff_hook.py)
       HANDOFF_ENABLED: ${HANDOFF_ENABLED:-true}
       HANDOFF_PRIMARY_MODELS: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b,nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b,openrouter/nvidia/nemotron-3-ultra-550b-a55b:free,openrouter/nvidia/nemotron-3.5-super-vl:free,deepseek/deepseek-flash,anthropic/claude,openai/gpt-6,gemini/gemini

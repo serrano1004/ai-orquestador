@@ -13,7 +13,7 @@ Source: `infrastructure/litellm/config.yaml`. Statuses have dates; provider limi
 | `cf-gpt-oss` | Cloudflare `@cf/openai/gpt-oss-120b` | `CLOUDFLARE_API_KEY` and `CLOUDFLARE_ACCOUNT_ID` | Simple answers: OK. **Fails in agent loops** (400 from the adapter) |
 | `openrouter-ultra`, `openrouter-vl` | OpenRouter, Nemotron Ultra and VL `:free` | `OPENROUTER_API_KEY` | Chat and tools: OK (2026-12-22). Last fallback; 50 requests a day without purchased credits |
 | `deepseek` | DeepSeek `deepseek-flash` (**paid**) | `DEEPSEEK_API_KEY` | **Not tested** (no key). Manual, or last fallback with `RESPALDO_DE_PAGO` |
-| `local` | `lfm3:1.7b` on Ollama | No key; `OLLAMA_API_BASE` | Last resort. Uses tools and read 14,000 tokens in 60 s on CPU (2026-12-22) |
+| `local` | `qwen3.5:4b` on Ollama | No key; `OLLAMA_API_BASE` | Last resort, slow: on CPU it reads 15,500 tokens in about 3 min and writes 3.7 tokens/s. Uses tools. Not tested finishing a whole job; `qwen3.5:9b` writes better code but is about 1.5 times slower. |
 | `anthropic`, `openai`, `gemini` | Claude Sonnet 5.6, GPT-6.1 Terra, Gemini 3.8 Flash (**paid**) | `<PROVIDER>_API_KEY` | **Not tested** (no key). The fallback path was tested with a free model standing in (2026-12-22) |
 
 ## Groups

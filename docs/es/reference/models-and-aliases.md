@@ -13,7 +13,7 @@ Fuente: `infrastructure/litellm/config.yaml`. Estados con fecha; los límites de
 | `cf-gpt-oss` | Cloudflare `@cf/openai/gpt-oss-120b` | `CLOUDFLARE_API_KEY` y `CLOUDFLARE_ACCOUNT_ID` | Respuestas simples: OK. **Falla en bucles de agente** (400 del adaptador) |
 | `openrouter-ultra`, `openrouter-vl` | OpenRouter, Nemotron Ultra y VL `:free` | `OPENROUTER_API_KEY` | Chat y herramientas: OK (2026-12-22). Último respaldo; 50 peticiones al día sin créditos comprados |
 | `deepseek` | DeepSeek `deepseek-flash` (**de pago**) | `DEEPSEEK_API_KEY` | **No probado** (sin clave). A mano, o último respaldo con `RESPALDO_DE_PAGO` |
-| `local` | `lfm3:1.7b` en Ollama | Sin clave; `OLLAMA_API_BASE` | Último recurso. Usa herramientas y leyó 14.000 tokens en 60 s en CPU (2026-12-22) |
+| `local` | `qwen3.5:4b` en Ollama | Sin clave; `OLLAMA_API_BASE` | Último recurso, lento: en CPU lee 15.500 tokens en unos 3 min y escribe 3,7 tokens/s. Usa herramientas. No probado completando un trabajo entero; `qwen3.5:9b` da mejor código pero es unas 1,5 veces más lento. |
 | `anthropic`, `openai`, `gemini` | Claude Sonnet 5.6, GPT-6.1 Terra, Gemini 3.8 Flash (**de pago**) | `<PROVEEDOR>_API_KEY` | **No probados** (sin clave). El camino de respaldo se probó con un modelo gratuito en su lugar (2026-12-22) |
 
 ## Grupos

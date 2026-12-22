@@ -1,6 +1,8 @@
 
 ## Antes de dar el código por terminado
 
+Solo para código Python. Si delegas, pasa esta lista al subagente.
+
 Tus pruebas suelen cubrir lo que ya pensaste. Añade pruebas con entradas hostiles y repasa:
 
 - Una prueba por cada frase del encargo, incluidas las de error.

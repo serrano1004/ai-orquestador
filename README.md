@@ -85,7 +85,7 @@ Y vuelve a ejecutar `bash infrastructure/scripts/setup.sh`. Los de pago van siem
 Cuando fallan los gratuitos (y los de pago, si los activas), el gateway puede usar un modelo de tu máquina:
 
 ```
-ollama pull lfm3:1.7b-q4_K_M
+ollama pull qwen3.5:4b
 # en infrastructure/.env: la dirección de Ollama vista desde los contenedores
 OLLAMA_API_BASE=http://<ip>:11434
 ```

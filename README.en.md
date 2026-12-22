@@ -85,7 +85,7 @@ Then run `bash infrastructure/scripts/setup.sh` again. Paid models are always la
 When the free models fail (and the paid ones, if enabled), the gateway can use a model on your machine:
 
 ```
-ollama pull lfm3:1.7b-q4_K_M
+ollama pull qwen3.5:4b
 # in infrastructure/.env: Ollama's address as seen from the containers
 OLLAMA_API_BASE=http://<ip>:11434
 ```

@@ -63,6 +63,14 @@ class Loop(Base):
         self.assertEqual((status, job["attempts"]), ("ok", 2))
         self.assertIn("falta x", messages[1])
 
+    def test_the_code_guide_travels_in_the_job_message_unless_disabled(self):
+        with mock.patch.dict("os.environ"):
+            ai.os.environ.pop("AI_GUIA", None)
+            _, _, messages = self.run_loop([(0, "1 passed")])
+            self.assertIn("type(x) is int", messages[0])
+            ai.os.environ["AI_GUIA"] = ""
+            self.assertNotIn("type(x) is int", ai.first_message({"prompt": "p", "check_cmd": "c"}) + ai.code_guide())
+
     def test_stops_on_the_same_failure_twice_even_if_timings_differ(self):
         status, job, _ = self.run_loop([(1, "1 failed in 0.02s"), (1, "1 failed in 0.57s")])
         self.assertEqual((status, job["attempts"]), ("necesita_ayuda", 2))
