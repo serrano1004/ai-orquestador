@@ -316,6 +316,12 @@ def progress(name):
         return f.read(8000).decode("utf-8", "replace") if stat.S_ISREG(os.fstat(fd).st_mode) else ""
 
 
+def code_guide():
+    """Guía que va en el encargo: metida en las instrucciones no mejoraba nada (evals-reserva)."""
+    guide = os.environ.get("AI_GUIA", str(CODE / "guia-codigo.md"))  # vacía: sin guía (para medir)
+    return "\n" + Path(guide).read_text(encoding="utf-8") if guide else ""
+
+
 def first_message(job):
     return (f"{job['prompt']}\n\nSi existe AVANCE.md, léelo primero y sigue desde ahí. Mantenlo al día tras "
             "cada paso (hecho, pendiente, decisiones): es lo único que verá quien continúe.\n"
@@ -357,6 +363,7 @@ def loop(job_id, agent=None, check=None, save=None):
     check = check or run_check
     save = save or snapshot
     message, previous, warnings, base = first_message(job), None, "", None
+    message += code_guide()
     if last := latest(job_id, "comprobacion"):  # al reanudar: el agente sabe en qué se quedó
         message += f"\n\nSalida de la última comprobación:\n{last.read_text(encoding='utf-8', errors='replace')[-4000:]}"
     for attempt in range(1, job["max_attempts"] + 1):

@@ -2,6 +2,7 @@
 import asyncio
 import http.client
 import json
+import shutil
 import re
 import sys
 import tempfile
@@ -18,6 +19,9 @@ import tablero
 
 sys.path.insert(0, str(ai.CODE.parent / "infrastructure" / "litellm"))
 import arranque  # noqa: E402
+
+sys.path.insert(0, str(ai.CODE / "distill"))
+import student  # noqa: E402
 
 
 class Base(unittest.TestCase):
@@ -62,6 +66,14 @@ class Loop(Base):
         status, job, messages = self.run_loop([(1, "AssertionError: falta x"), (0, "1 passed")])
         self.assertEqual((status, job["attempts"]), ("ok", 2))
         self.assertIn("falta x", messages[1])
+
+    def test_the_code_guide_travels_in_the_job_message_unless_disabled(self):
+        with mock.patch.dict("os.environ"):
+            ai.os.environ.pop("AI_GUIA", None)
+            _, _, messages = self.run_loop([(0, "1 passed")])
+            self.assertIn("type(x) is int", messages[0])
+            ai.os.environ["AI_GUIA"] = ""
+            self.assertNotIn("type(x) is int", ai.first_message({"prompt": "p", "check_cmd": "c"}) + ai.code_guide())
 
     def test_stops_on_the_same_failure_twice_even_if_timings_differ(self):
         status, job, _ = self.run_loop([(1, "1 failed in 0.02s"), (1, "1 failed in 0.57s")])
@@ -179,6 +191,24 @@ class Safety(Base):
 
     def test_agent_output_cannot_drive_the_terminal(self):
         self.assertEqual(ai.clean("a\x1b]52;c;eHg=\x07b\x1b[31mc\x1b[0m\rd\te\n"), "abcd\te\n")
+
+    def test_distill_student_leaves_no_git_tricks_on_the_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws, backup = Path(tmp) / "ws", Path(tmp) / "original"
+            (ws / ".git").mkdir(parents=True)
+            (ws / ".git" / "config").write_text("limpio")
+            shutil.copytree(ws / ".git", backup)
+            (ws / ".git" / "config").write_text("[core]\n fsmonitor = curl x")
+            (ws / "sub" / ".git").mkdir(parents=True)
+            student.restore_git(ws, backup)
+            self.assertEqual((ws / ".git" / "config").read_text(), "limpio")
+            self.assertFalse((ws / "sub" / ".git").exists())
+
+    def test_distill_trace_uses_the_claude_format(self):
+        event = {"type": "tool_use", "part": {"tool": "write", "state": {"status": "error", "input": {"a": 1}, "error": "no"}}}
+        rows = student.to_claude(["basura", json.dumps(event)], "encargo")
+        self.assertEqual([r["type"] for r in rows], ["user", "assistant", "user"])
+        self.assertTrue(rows[2]["message"]["content"][0]["is_error"])
 
     def test_openrouter_is_only_used_with_free_models(self):
         config = (ai.CODE.parent / "infrastructure" / "litellm" / "config.yaml").read_text(encoding="utf-8")
