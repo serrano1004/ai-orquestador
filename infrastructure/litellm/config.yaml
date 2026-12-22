@@ -18,11 +18,15 @@ model_list:
   - model_name: groq-gpt-oss
     litellm_params:
       model: groq/openai/gpt-oss-120b
+      input_cost_per_token: 0  # plan gratuito: que no cuente contra el tope de las claves
+      output_cost_per_token: 0
       api_key: os.environ/GROQ_API_KEY
   # Cloudflare Workers AI. Credenciales desde CLOUDFLARE_API_KEY y CLOUDFLARE_ACCOUNT_ID.
   - model_name: cf-gpt-oss
     litellm_params:
       model: cloudflare/@cf/openai/gpt-oss-120b
+      input_cost_per_token: 0  # plan gratuito: que no cuente contra el tope de las claves
+      output_cost_per_token: 0
       api_key: os.environ/CLOUDFLARE_API_KEY
       account_id: os.environ/CLOUDFLARE_ACCOUNT_ID
   # OpenRouter, solo modelos «:free» (coste 0). Último respaldo: sin créditos comprados son 50 peticiones al día.
@@ -55,6 +59,15 @@ model_list:
     litellm_params:
       model: deepseek/deepseek-flash
       api_key: os.environ/DEEPSEEK_API_KEY
+
+  # LOCAL (Ollama en tu máquina): último recurso, después de los de pago. Apagado sin OLLAMA_API_BASE.
+  - model_name: local
+    litellm_params:
+      model: os.environ/OLLAMA_MODELO
+      api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 24576  # sin esto Ollama recorta el principio del encargo sin avisar
+      input_cost_per_token: 0
+      output_cost_per_token: 0
 
   # NVIDIA Nemotron 3 Ultra (550B). Probado: chat 0.6 s, tool calling OK.
   - model_name: nvidia-ultra
@@ -101,6 +114,8 @@ model_list:
   - model_name: fast
     litellm_params:
       model: groq/openai/gpt-oss-120b
+      input_cost_per_token: 0  # plan gratuito: que no cuente contra el tope de las claves
+      output_cost_per_token: 0
       api_key: os.environ/GROQ_API_KEY
 
 router_settings:

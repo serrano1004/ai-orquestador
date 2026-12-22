@@ -2,7 +2,7 @@
 
 - Solo quedan los modelos cuyas variables de entorno están rellenas, así no se prueba con los que no pueden responder.
 - Si el primero de una cadena no está disponible, el grupo (code, review…) pasa a ser el siguiente.
-- Los modelos de pago van al final de las cadenas, y solo si se nombran en RESPALDO_DE_PAGO.
+- Tras los gratuitos van los de pago, solo si se nombran en RESPALDO_DE_PAGO, y al final el local (Ollama).
 """
 import copy
 import os
@@ -12,6 +12,7 @@ import yaml
 
 GROUPS = ("auto", "smart", "code", "design", "review", "fast")  # lo que piden los agentes y Kilo
 PAID = ("anthropic", "openai", "gemini", "deepseek")
+LOCAL = "local"
 ENV = "os.environ/"
 
 
@@ -27,7 +28,7 @@ def build(config, env):
     paid = [n for n in asked if n in PAID and n in entries and ready(entries[n], env)]
     models, chains = [], []
     for name, entry in entries.items():
-        chain = [name, *fallbacks.get(name, []), *(paid if name in GROUPS else [])]
+        chain = [name, *fallbacks.get(name, []), *([*paid, LOCAL] if name in GROUPS else [])]
         usable = [n for n in dict.fromkeys(chain) if n in entries and ready(entries[n], env)]
         if not usable:
             continue

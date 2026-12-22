@@ -199,6 +199,7 @@
           "reasoning": true
         },
         "deepseek": { "name": "deepseek (de pago)", "reasoning": true },
+        "local": { "name": "local (Ollama)" },
         "anthropic": { "name": "anthropic (de pago)" },
         "openai": { "name": "openai (de pago)" },
         "gemini": { "name": "gemini (de pago)" },

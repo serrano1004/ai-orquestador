@@ -163,6 +163,20 @@ class Safety(Base):
         self.assertNotIn("fallbacks", ask("agentes-gratis", {"model": "review", "fallbacks": ["openai"], "messages": []}))
         self.assertEqual(ask("kilo", {"model": "deepseek"})["model"], "deepseek")
 
+    def test_local_model_goes_last_and_only_when_configured(self):
+        config = yaml.safe_load((ai.CODE.parent / "infrastructure" / "litellm" / "config.yaml").read_text(encoding="utf-8"))
+        keys = {"NVIDIA_NIM_API_KEY": "x", "DEEPSEEK_API_KEY": "y", "RESPALDO_DE_PAGO": "deepseek", "OLLAMA_MODELO": "ollama_chat/m"}
+        review = lambda env: next(v for f in arranque.build(config, env)[0]["router_settings"]["fallbacks"] for k, v in f.items() if k == "review")
+        self.assertNotIn("local", review(keys))
+        self.assertEqual(review({**keys, "OLLAMA_API_BASE": "http://ollama:11434"})[-2:], ["deepseek", "local"])
+
+    def test_free_models_do_not_eat_the_paid_budget(self):
+        config = yaml.safe_load((ai.CODE.parent / "infrastructure" / "litellm" / "config.yaml").read_text(encoding="utf-8"))
+        for entry in config["model_list"]:
+            params = entry["litellm_params"]
+            if params["model"].startswith(("groq/", "cloudflare/")):
+                self.assertEqual((params.get("input_cost_per_token"), params.get("output_cost_per_token")), (0, 0), entry["model_name"])
+
     def test_openrouter_is_only_used_with_free_models(self):
         config = (ai.CODE.parent / "infrastructure" / "litellm" / "config.yaml").read_text(encoding="utf-8")
         models = re.findall(r"^\s+model: (openrouter/\S+)", config, re.MULTILINE)

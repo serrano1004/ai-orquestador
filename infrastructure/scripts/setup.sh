@@ -38,7 +38,7 @@ if [ -z "$(getv KILO_LITELLM_KEY)" ]; then
 else echo "Ya existe."; fi
 # Los agentes autónomos tienen clave propia. Solo incluye los modelos de pago si están en RESPALDO_DE_PAGO
 # (el gateway comprueba la clave también en los respaldos); pedirlos directamente lo rechaza router_hook.py.
-AGENT_MODELS='["smart","code","review","design","fast","nvidia-nemotron","nvidia-ultra","nvidia-vl","groq-gpt-oss","cf-gpt-oss","openrouter-ultra","openrouter-vl"]'
+AGENT_MODELS='["smart","code","review","design","fast","nvidia-nemotron","nvidia-ultra","nvidia-vl","groq-gpt-oss","cf-gpt-oss","openrouter-ultra","openrouter-vl","local"]'
 AGENT_KEY_BODY=$(python3 -c '
 import json, sys
 free, paid = json.loads(sys.argv[1]), [n.strip() for n in sys.argv[2].split(",") if n.strip() in ("anthropic", "openai", "gemini", "deepseek")]

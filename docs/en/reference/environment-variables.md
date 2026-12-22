@@ -18,5 +18,6 @@ They are defined in `infrastructure/.env` (template: `.env.example`). **That fil
 | `DEEPSEEK_API_KEY` | You | No | **Paid**. `deepseek` alias |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | You | No | **Paid**. `anthropic`, `openai`, `gemini` aliases; model via `<PROVIDER>_MODELO` |
 | `RESPALDO_DE_PAGO` | You | No | `anthropic`, `openai`, `gemini`, `deepseek`: last fallbacks. Empty: never spends on its own |
+| `OLLAMA_API_BASE`, `OLLAMA_MODELO` | You | No | Local last-resort model. Empty address: not used |
 
 The `HANDOFF_*` variables have default values and are described in [Fallback parameters](fallback-parameters.md).

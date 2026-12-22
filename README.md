@@ -80,6 +80,18 @@ ANTHROPIC_MODELO=anthropic/...      # opcional: otro modelo
 
 Y vuelve a ejecutar `bash infrastructure/scripts/setup.sh`. Los de pago van siempre al final de cada cadena. Los agentes no pueden pedirlos directamente y su clave tiene un tope de 5 USD cada 30 días (según los precios que conozca LiteLLM; pon además un límite en tu proveedor). La clave de Kilo mantiene su tope de 10 USD.
 
+### Modelo local como último recurso (Ollama)
+
+Cuando fallan los gratuitos (y los de pago, si los activas), el gateway puede usar un modelo de tu máquina:
+
+```
+ollama pull lfm3:1.7b-q4_K_M
+# en infrastructure/.env: la dirección de Ollama vista desde los contenedores
+OLLAMA_API_BASE=http://<ip>:11434
+```
+
+Sin esa línea no se usa. Es para no quedarse parado, no para dar la misma calidad: en una CPU de 16 núcleos sin GPU tarda un minuto en leer 14.000 tokens. `OLLAMA_MODELO` cambia el modelo (con prefijo `ollama_chat/`).
+
 ## Cómo se reparten los modelos
 
 | Alias | Primer modelo | Respaldo | Lo usan |

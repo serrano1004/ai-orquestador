@@ -80,6 +80,18 @@ ANTHROPIC_MODELO=anthropic/...      # optional: another model
 
 Then run `bash infrastructure/scripts/setup.sh` again. Paid models are always last in each chain. Agents cannot request them directly and their key is capped at 5 USD per 30 days (based on the prices LiteLLM knows; also set a limit at your provider). The Kilo key keeps its 10 USD cap.
 
+### A local model as last resort (Ollama)
+
+When the free models fail (and the paid ones, if enabled), the gateway can use a model on your machine:
+
+```
+ollama pull lfm3:1.7b-q4_K_M
+# in infrastructure/.env: Ollama's address as seen from the containers
+OLLAMA_API_BASE=http://<ip>:11434
+```
+
+Without that line it is not used. It keeps work going; it is not the same quality: on a 16-core CPU without a GPU it takes a minute to read 14,000 tokens. `OLLAMA_MODELO` changes the model (with the `ollama_chat/` prefix).
+
 ## How models are assigned
 
 | Alias | First model | Fallback | Used by |
