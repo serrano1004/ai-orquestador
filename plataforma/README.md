@@ -65,3 +65,23 @@ Límite: el examen importa el código del agente, así que un código hostil a p
 ```bash
 cd ~/AI/plataforma && python3 -m unittest -v
 ```
+
+## Medir y mejorar a los agentes
+
+`evals.py` lanza un banco de tareas con examen oculto y cuenta cuántas salen a la primera:
+
+```bash
+python3 evals.py base                           # las 10 de evals/
+EVALS_DIR=evals-reserva python3 evals.py base   # las 6 que no se usan para escribir la guía
+```
+
+Los resultados quedan en `projects/.ai/evals/`. Cada etiqueta se ejecuta una vez; para repetir, usa otra.
+
+`guia-codigo.md` se añade al encargo de cada trabajo (`AI_GUIA=` vacía la desactiva). Puesta en las instrucciones de los
+agentes no cambiaba nada: 2 de 6 tareas de reserva, igual que sin ella; en el encargo, 5 de 6 (un intento por tarea, y
+el método se eligió con esas mismas 6). Escríbela a partir
+de fallos reales y mídela en las tareas de reserva: si no sube el número de aciertos, no aporta. Con un intento por
+tarea, una diferencia de una o dos tareas puede ser azar.
+
+Para que Claude destile guías con [skill-distill](distill/README.md), el alumno corre aislado.
+
