@@ -4,10 +4,10 @@ Configuración en `~/.config/kilo/kilo.json` (ejemplo: `config/kilo.example.json
 
 | Agente | Modo | Modelo | Edición | Bash |
 |---|---|---|---|---|
-| `coordinator` | primario | `litellm/code` | `ask` | `ask` |
+| `coordinator` | primario | `litellm/review` | `ask` | `ask` |
 | `architect` | subagente | `litellm/review` | denegada | denegado |
-| `developer` | subagente | `litellm/code` | permitida | `ask`; permite `npm test*`, `git status*`, `git diff*` |
-| `tester` | subagente | `litellm/code` | solo ficheros `*test*` y `*spec*` | `ask`; permite `npm test*`, `npm run test*` |
+| `developer` | subagente | `litellm/smart` | permitida | `ask`; permite `npm test*`, `git status*`, `git diff*` |
+| `tester` | subagente | `litellm/smart` | solo ficheros `*test*` y `*spec*` | `ask`; permite `npm test*`, `npm run test*` |
 | `reviewer` | subagente | `litellm/review` | denegada | solo `git diff*` y `git log*` |
 | `designer` | subagente | `litellm/design` | permitida, salvo `.env` | `ask`; permite `npm test*` y `npm run build*` |
 

@@ -9,7 +9,8 @@ Kilo (coordinator, architect, developer, tester, reviewer, designer)
         │
    LiteLLM  ── retries, cooldown and fallback between providers
         │
-   NVIDIA · Groq · Cloudflare · OpenRouter   (+ DeepSeek, manual and paid; PostgreSQL for config)
+   NVIDIA · Groq · Cloudflare · OpenRouter   (free; PostgreSQL for config)
+   + optional: paid fallback (Anthropic, OpenAI, Gemini, DeepSeek) and a local model (Ollama)
 ```
 
 Projects the agents create live in `projects/`. That folder is **not tracked by git**.
@@ -96,8 +97,9 @@ Without that line it is not used. It keeps work going; it is not the same qualit
 
 | Alias | First model | Fallback | Used by |
 |---|---|---|---|
-| `code` | NVIDIA Nemotron VL | Nemotron Lightning, OpenRouter | coordinator, developer, tester |
-| `review` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | architect, reviewer |
+| `smart` | `code` or `review`, depending on the task | that of the chosen one | developer, tester |
+| `code` | NVIDIA Nemotron VL | Nemotron Lightning, OpenRouter | coding tasks (via `smart`) |
+| `review` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | coordinator, architect, reviewer |
 | `design` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | designer |
 | `fast` | Groq gpt-oss-120b | Cloudflare, Nemotron | auxiliary tasks |
 
@@ -105,7 +107,7 @@ Per-model test results, limits and exclusions: [Models and aliases](docs/en/refe
 
 ## Create a project in automatic mode
 
-With the [platform](plataforma/README.md) (web or `ai` command, Spanish docs) the agents work isolated, on free models (with a paid fallback only if you enable it), and retry until the check passes. By hand, with Kilo:
+With the [platform](plataforma/README.en.md) (web or `ai` command) the agents work isolated, on free models (with a paid fallback only if you enable it), and retry until the check passes. By hand, with Kilo:
 
 ```bash
 mkdir -p projects/my-game && cd projects/my-game

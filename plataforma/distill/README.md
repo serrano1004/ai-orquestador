@@ -1,5 +1,7 @@
 # Alumno aislado para skill-distill
 
+> 🇬🇧 [English](README.en.md)
+
 [skill-distill](https://github.com/sybil-solutions/skill-distill) (MIT) hace que Claude escriba una guía («skill») para un modelo más débil:
 el alumno repite una tarea, el profesor mira dónde se desvió, corrige la guía y repite.
 

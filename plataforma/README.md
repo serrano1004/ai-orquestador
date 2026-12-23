@@ -1,8 +1,12 @@
 # Plataforma: agentes que hacen proyectos y se corrigen
 
-Describes un proyecto, los agentes (coordinador, desarrollador, pruebas, revisor) lo construyen en `projects/<nombre>` y la plataforma comprueba el resultado. Si falla, les devuelve el error y lo intentan otra vez. Usa modelos gratuitos; los de pago solo como respaldo si los activas (ver el README principal).
+> 🇬🇧 [English](README.en.md)
+
+Describes un proyecto, los agentes lo construyen en `projects/<nombre>` (el coordinador lo hace y puede delegar en desarrollador, pruebas y revisor; en las tareas pequeñas probadas no delegó) y la plataforma comprueba el resultado. Si falla, les devuelve el error y lo intentan otra vez. Usa modelos gratuitos; los de pago solo como respaldo si los activas (ver el README principal).
 
 ## Puesta en marcha (una vez)
+
+Los comandos suponen el repositorio en `~/AI`. Si está en otra carpeta, ajusta las rutas y exporta `AI_HOME` con ella.
 
 ```bash
 bash ~/AI/infrastructure/scripts/setup.sh        # crea la clave de los agentes y aplica la configuración
