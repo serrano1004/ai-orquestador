@@ -9,7 +9,8 @@ Kilo (coordinator, architect, developer, tester, reviewer, designer)
         │
    LiteLLM  ── reintentos, cooldown y respaldo entre proveedores
         │
-   NVIDIA · Groq · Cloudflare · OpenRouter   (+ DeepSeek, manual y de pago; PostgreSQL para la config)
+   NVIDIA · Groq · Cloudflare · OpenRouter   (gratuitos; PostgreSQL para la config)
+   + opcionales: respaldo de pago (Anthropic, OpenAI, Gemini, DeepSeek) y modelo local (Ollama)
 ```
 
 Los proyectos que creen los agentes van en `projects/`. Esa carpeta **no se sube a git**.
@@ -96,8 +97,9 @@ Sin esa línea no se usa. Es para no quedarse parado, no para dar la misma calid
 
 | Alias | Primer modelo | Respaldo | Lo usan |
 |---|---|---|---|
-| `code` | NVIDIA Nemotron VL | Nemotron Lightning, OpenRouter | coordinator, developer, tester |
-| `review` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | architect, reviewer |
+| `smart` | `code` o `review`, según la tarea | el del elegido | developer, tester |
+| `code` | NVIDIA Nemotron VL | Nemotron Lightning, OpenRouter | tareas de código (vía `smart`) |
+| `review` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | coordinator, architect, reviewer |
 | `design` | NVIDIA Nemotron 3 Ultra | Nemotron VL, OpenRouter | designer |
 | `fast` | Groq gpt-oss-120b | Cloudflare, Nemotron | tareas auxiliares |
 

@@ -9,6 +9,7 @@ Organized according to [Diátaxis](https://diataxis.fr/): each page is of a sing
 - [Your first task with agents](tutorials/first-agent-task.md)
 
 ## How-to guides: solve a specific task
+- [Let the agents build a project on their own (platform)](../../plataforma/README.en.md)
 - [Start and stop the gateway](how-to/start-and-stop.md)
 - [Change the model behind an alias](how-to/change-a-model.md)
 - [Add and evaluate a free model](how-to/add-a-free-model.md)

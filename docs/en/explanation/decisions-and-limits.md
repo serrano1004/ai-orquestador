@@ -11,9 +11,9 @@ They are tested with a fixed battery, and those that do not respond or are too s
 - **Measured:** MiniMax took 33 to 40 s per request, and Mistral Large 4 reached 730 s in total.
 - **Not explained:** Kimi and GLM did not respond with the key used and **we do not know why**. They may work with another account, so we do not treat them as bad, only as not tested.
 
-## Why Gemini is not here
+## Why Gemini is paid here
 
-It was believed to be free and it returned a 402 error because of missing credit. It is an example of why you should not assume something is free without checking it with the real key.
+It was believed to be free and it returned a 402 error because of missing credit, so today it is only an optional paid fallback. It is an example of why you should not assume something is free without checking it with the real key.
 
 ## Free models have fine print
 

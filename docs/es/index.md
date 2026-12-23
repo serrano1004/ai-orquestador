@@ -9,6 +9,7 @@ Organizada según [Diátaxis](https://diataxis.fr/): cada página es de un solo 
 - [Tu primera tarea con agentes](tutorials/first-agent-task.md)
 
 ## Guías prácticas: resolver una tarea concreta
+- [Que los agentes hagan un proyecto solos (plataforma)](../../plataforma/README.md)
 - [Arrancar y parar el gateway](how-to/start-and-stop.md)
 - [Cambiar el modelo detrás de un alias](how-to/change-a-model.md)
 - [Añadir y evaluar un modelo gratuito](how-to/add-a-free-model.md)

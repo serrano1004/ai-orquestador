@@ -5,7 +5,8 @@ Kilo (coordinator, architect, developer, tester, reviewer, designer)
         │
    LiteLLM  ── reintentos, cooldown y respaldo entre proveedores
         │
-   NVIDIA · Groq · Cloudflare · OpenRouter   (+ DeepSeek, manual y de pago; PostgreSQL para la configuración)
+   NVIDIA · Groq · Cloudflare · OpenRouter   (gratuitos; PostgreSQL para la configuración)
+   + opcionales: respaldo de pago (Anthropic, OpenAI, Gemini, DeepSeek) y modelo local (Ollama)
 ```
 
 ## Las tres piezas
@@ -28,7 +29,7 @@ El coste es una pieza más que mantener (dos contenedores) y una latencia peque�
 
 ## Por qué cada agente tiene un alias distinto
 
-El trabajo no cuesta lo mismo en cada fase. El `developer` y el `tester` hacen casi todas las llamadas y el trabajo largo, así que usan el alias `code`, con un modelo gratuito grande. El `architect` y el `reviewer` hacen pocas llamadas pero necesitan razonar bien, y usan `review`, con un modelo más fuerte.
+El trabajo no cuesta lo mismo en cada fase. El `developer` y el `tester` hacen el trabajo largo y usan `smart`, que elige `code` (rápido) o `review` según la tarea. El `coordinator`, el `architect` y el `reviewer` necesitan razonar bien y usan `review`, con un modelo más fuerte.
 
 Es una hipótesis razonable, **no un resultado medido**: no comparamos si el `reviewer` encuentra más errores con un modelo que con otro.
 

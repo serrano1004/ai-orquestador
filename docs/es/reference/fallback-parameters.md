@@ -22,9 +22,9 @@ Definidas en `docker-compose.yml`, implementadas en `infrastructure/litellm/hand
 | Variable | Valor por defecto | Significado |
 |---|---|---|
 | `HANDOFF_ENABLED` | `true` | Activa el resumen |
-| `HANDOFF_PRIMARY_MODELS` | Nemotron Ultra y VL (fijado en `docker-compose.yml`) | Modelos de contexto grande que no se resumen |
+| `HANDOFF_PRIMARY_MODELS` | Nemotron Ultra y VL (NVIDIA y OpenRouter) y los de pago (fijado en `docker-compose.yml`) | Modelos de contexto grande que no se resumen |
 | `HANDOFF_SUMMARY_MODEL` | `nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b` | Quién escribe el resumen |
-| `HANDOFF_THRESHOLD_CHARS` | `24000` | Tamaño del historial a partir del cual se resume |
+| `HANDOFF_THRESHOLD_CHARS` | `2000000` | Tamaño del historial a partir del cual se resume |
 | `HANDOFF_KEEP_LAST` | `6` | Mensajes recientes que se conservan literales |
 
 Marca en el registro: `HANDOFF model=... chars X -> Y`.

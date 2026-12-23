@@ -11,9 +11,9 @@ Se prueban con una batería fija y se descartan los que no responden o son demas
 - **Medida:** MiniMax tardaba de 33 a 40 s por petición, y Mistral Large 4 llegó a 730 s en total.
 - **No explicada:** Kimi y GLM no respondieron con la clave usada y **no sabemos por qué**. Pueden funcionar con otra cuenta, así que no los damos por malos, solo por no probados.
 
-## Por qué Gemini no está
+## Por qué Gemini es de pago aquí
 
-Se creía gratuito y devolvió un error 402 por falta de crédito. Es un ejemplo de por qué no conviene dar por gratuito algo sin comprobarlo con la clave real.
+Se creía gratuito y devolvió un error 402 por falta de crédito, así que hoy solo está como respaldo de pago opcional. Es un ejemplo de por qué no conviene dar por gratuito algo sin comprobarlo con la clave real.
 
 ## Los modelos gratuitos tienen letra pequeña
 
